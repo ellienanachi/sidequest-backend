@@ -29,20 +29,41 @@ What goes in each layer:
 
 `main` only has what everyone shares: the Maven setup, the database settings, error handling (`common/web`), CORS, and the health check.
 
-### Tables and packages per person (from the ERD)
+### Folders and tables per person (from the ERD)
 
-| Owner | Packages | ERD tables |
-|---|---|---|
-| Hynes | `account`, `quest` | users, profiles, student_verifications, categories, quests, quest_photos |
-| Riley | `discovery`, `transaction` | saved_quests, category_follows, notifications, quest_acceptances, payments, energy_transactions |
-| Chad | `community`, `admin` | guild_ranks, messages, reviews, reports |
+Everyone has their own folder under `src/main/java/com/sidequest/`. Each objective is a package inside it.
+
+| Owner | Folder | Packages | ERD tables |
+|---|---|---|---|
+| Hynes | `hynes/` | `account`, `quest` | users, profiles, student_verifications, categories, quests, quest_photos |
+| Riley | `riley/` | `discovery`, `transaction` | saved_quests, category_follows, notifications, quest_acceptances, payments, energy_transactions |
+| Chad | `chad/` | `community`, `admin` | guild_ranks, messages, reviews, reports |
+
+```
+src/main/java/com/sidequest/
+├── SidequestSApplication.java
+├── common/            shared by everyone: config, error handling (web)
+├── chad/
+│   ├── community/     entity, repository, service, dto, controller
+│   └── admin/
+├── hynes/
+│   ├── account/
+│   └── quest/
+└── riley/
+    ├── discovery/
+    └── transaction/
+```
+
+Tests follow the same folders under `src/test/java/com/sidequest/`. Work only inside your own folder; `common/` changes go through `main`.
 
 ### Stand-ins (working without your groupmates)
 
-Each person's part must run on its own (the professor's rule). Some tables point to another person's tables, for example `messages.quest_id → quests`. So a branch may carry **exact copies** of another person's entity or repository files as stand-ins. A stand-in file:
+Each person's part must run on its own (the professor's rule). Some tables point to another person's tables, for example `messages.quest_id → quests`. So a branch may carry **copies** of another person's entity or repository files as stand-ins, in that person's folder (for example `hynes/quest/entity/Quest.java` on Chad's branches). A stand-in file:
 
-- has the same path and the same content as the owner's file in the combined repo (`ellienanachi/sidequest`), so merging later causes no conflicts;
+- sits at the owner's path and matches the owner's file, so merging later causes no conflicts;
 - is never edited by the borrower. If the owner changes it, copy their new version over.
+
+The first stand-ins were copied from the combined repo (`ellienanachi/sidequest`), which still uses the old package names (`com.sidequest.quest` instead of `com.sidequest.hynes.quest`). Only their `package` and `import` lines were changed to the new folders. Once the owner has the file on their own branch, copy theirs.
 
 ## How to run
 
