@@ -156,10 +156,22 @@ public class DevDataSeeder implements CommandLineRunner {
 		createReview(debugging, juan, 5, "Found the problem in 10 minutes and explained it well.");
 		createReview(debugging, jamie, 3, "Okay, but the quest description was missing some details.");
 
+		// Cancelled after Juan accepted it, so its chat is closed (read-only) on the Messages page.
+		Quest charger = createQuest(bea, equipment, "Borrow a USB-C charger",
+				"My laptop is at 5% and I have a presentation at 1 PM. I need a USB-C charger for an hour.",
+				QuestSize.SMALL, "30", "Library", 1, QuestStatus.CANCELLED);
+		QuestAcceptance chargerChat = new QuestAcceptance();
+		chargerChat.setQuest(charger);
+		chargerChat.setAdventurer(juan);
+		chargerChat.setStatus(AcceptanceStatus.CANCELLED);
+		acceptanceRepository.save(chargerChat);
+
 		// Chats for the Messages page (Objective 5). read = false leaves it unread for the other person.
 		// Juan has 1 unread from Carlo (the same disagreement as Carlo's dispute report below), and Jamie
 		// has 1 unread from Juan. The tutoring chat is seeded last so it tops Juan's list (newest first).
-		// The tripod quest has no messages yet, so it shows as an empty chat.
+		// The tripod quest has no messages yet, so it shows as an empty chat. The charger chat is closed.
+		createMessage(charger, juan, "I have one! Where are you in the library?", true);
+		createMessage(charger, bea, "Sorry, my blockmate lent me hers. I'm cancelling the quest.", true);
 		createMessage(debugging.getQuest(), juan, "My app won't start. It says it can't connect to the database.", true);
 		createMessage(debugging.getQuest(), jamie, "Your database password in application.properties was wrong. Fixed it, try again.", true);
 		createMessage(debugging.getQuest(), juan, "It works now, thank you!", false);
