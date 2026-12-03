@@ -71,7 +71,11 @@ public class MessageService {
 			conversations.add(new ConversationDto(
 					questId,
 					chat.getQuest().getTitle(),
+					chat.getQuest().getLocation(),
+					chat.getQuest().getDeadline(),
+					chat.getQuest().getReward(),
 					chat.getQuest().getStatus(),
+					chat.getId(),
 					chat.getStatus(),
 					isClosed(chat.getStatus()),
 					other.getId(),
