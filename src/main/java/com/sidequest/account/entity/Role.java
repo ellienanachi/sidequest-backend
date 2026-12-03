@@ -1,7 +1,0 @@
-package com.sidequest.account.entity;
-
-// Admins are users with role ADMIN (no separate table).
-public enum Role {
-	STUDENT,
-	ADMIN
-}
