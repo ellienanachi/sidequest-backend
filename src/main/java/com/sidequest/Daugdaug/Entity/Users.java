@@ -1,4 +1,4 @@
-package com.sidequest.Daugdaug.Entity.Users;
+package com.sidequest.Daugdaug.Entity;
 
 import com.sidequest.Daugdaug.Entity.UserEnums.Role;
 import com.sidequest.Daugdaug.Entity.UserEnums.Status;
