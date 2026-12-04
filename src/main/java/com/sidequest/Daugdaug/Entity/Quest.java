@@ -8,6 +8,8 @@ import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
+import java.util.ArrayList;
+import java.util.List;
 
 @NoArgsConstructor
 @AllArgsConstructor
@@ -21,12 +23,15 @@ public class Quest {
     private int id;
 
     @ManyToOne
-    @JoinColumn(name = "poster_id", nullable = false)
+    @JoinColumn(name = "poster_id", nullable = false) //who posted
     private Users poster;
 
     @ManyToOne
     @JoinColumn(name = "category_id", nullable = false)
     private Category category;
+
+    @OneToMany(mappedBy = "quest")
+    private List <QuestPhotos> photos = new ArrayList<>();
 
     private String title;
     private String description;
