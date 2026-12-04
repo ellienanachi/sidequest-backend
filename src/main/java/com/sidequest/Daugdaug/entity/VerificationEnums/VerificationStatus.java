@@ -1,4 +1,4 @@
-package com.sidequest.Daugdaug.Entity.VerificationEnums;
+package com.sidequest.Daugdaug.entity.VerificationEnums;
 
 public enum VerificationStatus {
     APPROVED,

@@ -1,6 +1,6 @@
-package com.sidequest.Daugdaug.Entity;
+package com.sidequest.Daugdaug.entity;
 
-import com.sidequest.Daugdaug.Entity.VerificationEnums.VerificationStatus;
+import com.sidequest.Daugdaug.entity.VerificationEnums.VerificationStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

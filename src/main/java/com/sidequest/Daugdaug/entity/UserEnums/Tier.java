@@ -1,4 +1,4 @@
-package com.sidequest.Daugdaug.Entity.UserEnums;
+package com.sidequest.Daugdaug.entity.UserEnums;
 
 public enum Tier {
     FREE,

@@ -1,4 +1,4 @@
-package com.sidequest.Daugdaug.Entity.QuestEnums;
+package com.sidequest.Daugdaug.entity.QuestEnums;
 
 public enum QuestStatus {
     OPEN,

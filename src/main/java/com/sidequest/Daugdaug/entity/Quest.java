@@ -1,6 +1,6 @@
-package com.sidequest.Daugdaug.Entity;
+package com.sidequest.Daugdaug.entity;
 
-import com.sidequest.Daugdaug.Entity.QuestEnums.QuestStatus;
+import com.sidequest.Daugdaug.entity.QuestEnums.QuestStatus;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;

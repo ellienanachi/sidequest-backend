@@ -1,4 +1,4 @@
-package com.sidequest.Daugdaug.Entity;
+package com.sidequest.Daugdaug.entity;
 
 import jakarta.persistence.*;
 

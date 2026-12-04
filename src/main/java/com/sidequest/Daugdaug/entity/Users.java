@@ -1,8 +1,8 @@
-package com.sidequest.Daugdaug.Entity;
+package com.sidequest.Daugdaug.entity;
 
-import com.sidequest.Daugdaug.Entity.UserEnums.Role;
-import com.sidequest.Daugdaug.Entity.UserEnums.Status;
-import com.sidequest.Daugdaug.Entity.UserEnums.Tier;
+import com.sidequest.Daugdaug.entity.UserEnums.Role;
+import com.sidequest.Daugdaug.entity.UserEnums.Status;
+import com.sidequest.Daugdaug.entity.UserEnums.Tier;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
