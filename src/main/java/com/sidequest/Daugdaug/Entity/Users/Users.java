@@ -8,6 +8,7 @@ import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
+import org.hibernate.annotations.CreationTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -37,4 +38,7 @@ public class Users {
     private LocalDateTime energyUpdatedAt;
     private LocalDateTime tierExpiry;
     private String preferredLocation;
+
+    @CreationTimestamp
+    private LocalDateTime createdAt;
 }
