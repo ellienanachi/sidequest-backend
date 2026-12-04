@@ -1,4 +1,4 @@
-package com.sidequest.DelaCruz;
+package com.sidequest.DelaCruz.entity;
 
 import org.hibernate.annotations.CreationTimestamp;
 
