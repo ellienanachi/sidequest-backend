@@ -5,9 +5,9 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
 
-public interface CategoryFollowRepository extends JpaRepository<CategoryFollow, Long> {
+public interface CategoryFollowRepository extends JpaRepository<CategoryFollow, Integer> {
 
-    List<CategoryFollow> findByUserId(Long userId);
+    List<CategoryFollow> findByUserId(Integer userId);
 
-    boolean existsByUserIdAndCategoryId(Long userId, Long categoryId);
+    boolean existsByUserIdAndCategoryId(Integer userId, Integer categoryId);
 }
