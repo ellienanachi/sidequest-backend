@@ -1,4 +1,4 @@
-package com.sidequest.DelaCruz.entity;
+package com.sidequest.DelaCruz;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -26,7 +26,7 @@ public class CategoryFollow {
 
     @NotNull 
     @Column (name="category_id", nullable = false)
-    private int category_id;
+    private int categoryId;
 
     @CreationTimestamp 
     @Column(name="followed_at", nullable=false, updatable=false)

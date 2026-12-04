@@ -1,4 +1,6 @@
-package com.sidequest.DelaCruz.entity;
+package com.sidequest.DelaCruz;
+
+import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 
@@ -19,11 +21,11 @@ public class QuestAcceptance {
 
     @NotNull 
     @Column (name="quest_id", nullable = false)
-    private int quest_id;
+    private int questId;
 
     @NotNull 
     @Column (name="adventurer_id", nullable = false)
-    private int adventurer_id;
+    private int adventurerId;
 
     @NotNull 
     @Column (name="stats", nullable = false)
@@ -31,5 +33,5 @@ public class QuestAcceptance {
 
     @CreationTimestamp 
     @Column (name="accepted_at", nullable = false, updatable = false)
-    private String accepted_at;
+    private Instant  acceptedAt;
 }
