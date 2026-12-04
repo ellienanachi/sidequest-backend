@@ -1,5 +1,0 @@
-package com.sidequest.chad.community.dto;
-
-// How many of the other person's messages were just marked as read (0 if there were none).
-public record MarkReadDto(Long questId, int markedRead) {
-}
