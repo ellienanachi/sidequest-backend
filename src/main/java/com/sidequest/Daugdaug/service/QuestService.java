@@ -16,6 +16,7 @@ import com.sidequest.common.web.NotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.scheduling.annotation.Scheduled;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -146,6 +147,50 @@ public class QuestService {
             }
         }
         return findQuest(saved.getId());
+    }
+
+    @Transactional
+    public Quest repostQuest(int questId, int userId) {
+        Quest original = findQuest(questId);
+        if (original.getPoster().getId() != userId) {
+            throw new BadRequestException("Only the quest poster can repost it");
+        }
+        if (original.getStatus() != QuestStatus.COMPLETED && original.getStatus() != QuestStatus.EXPIRED) {
+            throw new BadRequestException("Only completed or expired quests can be reposted");
+        }
+
+        Quest repost = new Quest();
+        repost.setPoster(original.getPoster());
+        repost.setCategory(original.getCategory());
+        repost.setTitle(original.getTitle());
+        repost.setDescription(original.getDescription());
+        repost.setSize(original.getSize());
+        repost.setReward(original.getReward());
+        repost.setLocation(original.getLocation());
+        repost.setDeadline(LocalDateTime.now().plusDays(7));
+        repost.setCreatedAt(LocalDateTime.now());
+        repost.setStatus(QuestStatus.PENDING);
+        repost.setRepostedFrom(original);
+        Quest saved = questRepository.save(repost);
+
+        for (QuestPhotos originalPhoto : photosRepository.findByQuestId(original.getId())) {
+            QuestPhotos photo = new QuestPhotos();
+            photo.setQuest(saved);
+            photo.setImageURL(originalPhoto.getImageURL());
+            photosRepository.save(photo);
+        }
+        return findQuest(saved.getId());
+    }
+
+    @Scheduled(fixedDelayString = "${sidequest.quests.expiry-check-delay-ms:60000}")
+    @Transactional
+    public void expireOverdueQuests() {
+        LocalDateTime now = LocalDateTime.now();
+        List<Quest> overdue = questRepository.findByStatusAndDeadlineBefore(QuestStatus.OPEN, now);
+        for (Quest quest : overdue) {
+            quest.setStatus(QuestStatus.EXPIRED);
+        }
+        questRepository.saveAll(overdue);
     }
 
     public boolean isRewardInRange(QuestSize size, int reward) {
