@@ -82,8 +82,8 @@
       ]
     },
     {
-      "name": "1. Profiles",
-      "description": "Profile page: user info, guild rank, reviews.",
+      "name": "1. Profiles & guild rank",
+      "description": "Profile page: user info, guild rank, reviews; and the rank on its own.",
       "item": [
         {
           "name": "Get Juan's profile",
@@ -171,6 +171,68 @@
               ],
               "path": [
                 "profiles",
+                "{{missingId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Juan's guild rank",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"title is Squire\", () => pm.expect(pm.response.json().title).to.eql(\"Squire\"));",
+                  "pm.test(\"points is 95\", () => pm.expect(pm.response.json().points).to.eql(95));",
+                  "pm.test(\"nextTitle is Knight\", () => pm.expect(pm.response.json().nextTitle).to.eql(\"Knight\"));",
+                  "pm.test(\"pointsToNext is 65\", () => pm.expect(pm.response.json().pointsToNext).to.eql(65));",
+                  "pm.test(\"progressPercent is 18\", () => pm.expect(pm.response.json().progressPercent).to.eql(18));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/guild-ranks/{{juanId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guild-ranks",
+                "{{juanId}}"
+              ]
+            }
+          }
+        },
+        {
+          "name": "Unknown user's rank gives 404",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 404\", () => pm.response.to.have.status(404));",
+                  "pm.test(\"Error is JSON with an error message\", () => pm.expect(pm.response.json().error).to.be.a(\"string\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/guild-ranks/{{missingId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guild-ranks",
                 "{{missingId}}"
               ]
             }
@@ -678,6 +740,36 @@
                   "language": "json"
                 }
               }
+            }
+          }
+        },
+        {
+          "name": "Paolo got 5 rank points for the 5-star review",
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"Status is 200\", () => pm.response.to.have.status(200));",
+                  "pm.test(\"points is 325\", () => pm.expect(pm.response.json().points).to.eql(325));",
+                  "pm.test(\"title is Champion\", () => pm.expect(pm.response.json().title).to.eql(\"Champion\"));"
+                ]
+              }
+            }
+          ],
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/guild-ranks/{{paoloId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "guild-ranks",
+                "{{paoloId}}"
+              ]
             }
           }
         },
