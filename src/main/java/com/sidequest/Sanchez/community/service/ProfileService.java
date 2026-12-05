@@ -7,10 +7,7 @@ import com.sidequest.Daugdaug.account.repository.ProfileRepository;
 import com.sidequest.Daugdaug.account.repository.UserRepository;
 import com.sidequest.common.web.NotFoundException;
 import com.sidequest.Sanchez.community.dto.ProfileDto;
-import com.sidequest.Sanchez.community.dto.RankProgressDto;
 import com.sidequest.Sanchez.community.dto.ReviewDto;
-import com.sidequest.Sanchez.community.entity.GuildRank;
-import com.sidequest.Sanchez.community.repository.GuildRankRepository;
 import com.sidequest.Sanchez.community.repository.ReviewRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -25,7 +22,7 @@ public class ProfileService {
 
 	private final UserRepository userRepository;
 	private final ProfileRepository profileRepository;
-	private final GuildRankRepository guildRankRepository;
+	private final GuildRankService guildRankService;
 	private final ReviewRepository reviewRepository;
 
 	// readOnly: this only reads, so Hibernate can skip checking for changes.
@@ -36,7 +33,6 @@ public class ProfileService {
 
 		// Every seeded user has both, but don't crash if one is missing.
 		Profile profile = profileRepository.findByUserId(userId).orElse(null);
-		int points = guildRankRepository.findByUserId(userId).map(GuildRank::getRankPoints).orElse(0);
 
 		List<ReviewDto> reviews = reviewRepository.findReceivedBy(userId).stream()
 				.map(ReviewDto::from)
@@ -51,7 +47,7 @@ public class ProfileService {
 				profile != null ? profile.getProgram() : null,
 				profile != null ? profile.getYearLevel() : null,
 				user.getPreferredLocation(),
-				RankProgressDto.of(points),
+				guildRankService.getProgress(userId),
 				averageRating(reviews),
 				reviews.size(),
 				reviews);

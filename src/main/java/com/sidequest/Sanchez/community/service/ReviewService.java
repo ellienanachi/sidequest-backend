@@ -8,9 +8,7 @@ import com.sidequest.common.web.ConflictException;
 import com.sidequest.common.web.NotFoundException;
 import com.sidequest.Sanchez.community.dto.CreateReviewRequest;
 import com.sidequest.Sanchez.community.dto.ReviewDto;
-import com.sidequest.Sanchez.community.entity.GuildRank;
 import com.sidequest.Sanchez.community.entity.Review;
-import com.sidequest.Sanchez.community.repository.GuildRankRepository;
 import com.sidequest.Sanchez.community.repository.ReviewRepository;
 import com.sidequest.DelaCruz.transaction.entity.AcceptanceStatus;
 import com.sidequest.DelaCruz.transaction.entity.QuestAcceptance;
@@ -27,7 +25,7 @@ public class ReviewService {
 	private final ReviewRepository reviewRepository;
 	private final QuestAcceptanceRepository acceptanceRepository;
 	private final UserRepository userRepository;
-	private final GuildRankRepository guildRankRepository;
+	private final GuildRankService guildRankService;
 
 	// One transaction: the review and the rank points are saved together, or neither is.
 	@Transactional
@@ -65,17 +63,8 @@ public class ReviewService {
 		review.setComment(request.comment());
 		reviewRepository.save(review);
 
-		// +5 rank points for a 4 or 5 star review (GuildRankRules), to the person reviewed.
-		int points = GuildRankRules.pointsForReview(request.rating());
-		if (points > 0) {
-			GuildRank rank = guildRankRepository.findByUserId(reviewee.getId()).orElseGet(() -> {
-				GuildRank newRank = new GuildRank(); // every user should have one, but just in case
-				newRank.setUser(reviewee);
-				return newRank;
-			});
-			rank.addPoints(points);
-			guildRankRepository.save(rank);
-		}
+		// +5 rank points for a 4 or 5 star review, to the person reviewed (GuildRankService).
+		guildRankService.awardForReview(reviewee, request.rating());
 
 		return ReviewDto.from(review);
 	}
