@@ -5,5 +5,7 @@ public enum QuestStatus {
     ACCEPTED,
     COMPLETED,
     CANCELLED,
+    PENDING,
+    REJECTED,
     EXPIRED
 }
