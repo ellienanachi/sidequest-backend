@@ -1,6 +1,6 @@
 # Postman tests
 
-`objective-5.postman_collection.json` calls every Objective 5 endpoint (profiles, messages, reviews, reports, admin quests, admin users) and checks each response: the status code, the error message, and the fields the React pages use.
+`objective-5.postman_collection.json` calls every Objective 5 endpoint (profiles, guild rank, messages, reviews, reports, admin quests, admin users) and checks each response: the status code, the error message, and the fields the React pages use.
 
 ## Run it
 
