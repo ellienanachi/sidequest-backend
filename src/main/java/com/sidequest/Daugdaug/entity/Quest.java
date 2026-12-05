@@ -1,6 +1,7 @@
 package com.sidequest.Daugdaug.entity;
 
 import com.sidequest.Daugdaug.entity.QuestEnums.QuestStatus;
+import com.sidequest.Daugdaug.entity.UserEnums.QuestSize;
 import jakarta.persistence.*;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -35,7 +36,9 @@ public class Quest {
 
     private String title;
     private String description;
-    private String size;
+
+    @Enumerated(EnumType.STRING)
+    private QuestSize size = QuestSize.SMALL;
 
     private int reward;
 
