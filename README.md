@@ -29,20 +29,41 @@ What goes in each layer:
 
 `main` only has what everyone shares: the Maven setup, the database settings, error handling (`common/web`), CORS, and the health check.
 
-### Tables and packages per person (from the ERD)
+### Folders and tables per person (from the ERD)
 
-| Owner | Packages | ERD tables |
-|---|---|---|
-| Hynes | `account`, `quest` | users, profiles, student_verifications, categories, quests, quest_photos |
-| Riley | `discovery`, `transaction` | saved_quests, category_follows, notifications, quest_acceptances, payments, energy_transactions |
-| Chad | `community`, `admin` | guild_ranks, messages, reviews, reports |
+Everyone has their own folder, named after their surname, under `src/main/java/com/sidequest/`. Each objective is a package inside it.
+
+| Owner | Folder | Packages | ERD tables |
+|---|---|---|---|
+| Hynes | `Daugdaug/` | `account`, `quest` | users, profiles, student_verifications, categories, quests, quest_photos |
+| Riley | `DelaCruz/` | `discovery`, `transaction` | saved_quests, category_follows, notifications, quest_acceptances, payments, energy_transactions |
+| Chad | `Sanchez/` | `community`, `admin` | guild_ranks, messages, reviews, reports |
+
+```
+src/main/java/com/sidequest/
+├── SidequestSApplication.java
+├── common/            shared by everyone: config, error handling (web)
+├── Sanchez/
+│   ├── community/     entity, repository, service, dto, controller
+│   └── admin/
+├── Daugdaug/
+│   ├── account/
+│   └── quest/
+└── DelaCruz/
+    ├── discovery/
+    └── transaction/
+```
+
+Tests follow the same folders under `src/test/java/com/sidequest/`. Work only inside your own folder; `common/` changes go through `main`.
 
 ### Stand-ins (working without your groupmates)
 
-Each person's part must run on its own (the professor's rule). Some tables point to another person's tables, for example `messages.quest_id → quests`. So a branch may carry **exact copies** of another person's entity or repository files as stand-ins. A stand-in file:
+Each person's part must run on its own (the professor's rule). Some tables point to another person's tables, for example `messages.quest_id → quests`. So a branch may carry **copies** of another person's entity or repository files as stand-ins, in that person's folder (for example `Daugdaug/quest/entity/Quest.java` on Chad's branches). A stand-in file:
 
-- has the same path and the same content as the owner's file in the combined repo (`ellienanachi/sidequest`), so merging later causes no conflicts;
+- sits at the owner's path and matches the owner's file, so merging later causes no conflicts;
 - is never edited by the borrower. If the owner changes it, copy their new version over.
+
+The first stand-ins were copied from the combined repo (`ellienanachi/sidequest`), which still uses the old package names (`com.sidequest.quest` instead of `com.sidequest.Daugdaug.quest`). Only their `package` and `import` lines were changed to the new folders. Once the owner has the file on their own branch, copy theirs.
 
 ## How to run
 
@@ -64,6 +85,8 @@ Needs JDK 25. No other installs: the Maven wrapper downloads everything.
 ```
 
 The API is at `http://localhost:8080/api/...`. Check it with `http://localhost:8080/api/health`.
+
+**Sample accounts:** the dev seeder (`common/config/DevDataSeeder`) creates students and an admin, all with the password `sidequest123`, e.g. `juan.delacruz@cit.edu` (student) and `admin@cit.edu` (admin). Log in with `POST /api/accounts/login`.
 
 The tables go in a schema called `sidequest`, not `public`. Supabase puts tables in `public` on a public web API (the Data API), and we don't use that API: only this app talks to the database. In the Supabase Table Editor, switch the schema to `sidequest` to see them.
 
