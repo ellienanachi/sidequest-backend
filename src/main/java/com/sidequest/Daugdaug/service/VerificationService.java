@@ -23,17 +23,9 @@ public class VerificationService {
     private final StudentVerificationRepository verificationRepository;
     private final UsersRepository usersRepository;
 
-    public StudentVerification getVerification(int verificationId) {
-        return findVerification(verificationId);
-    }
-
     public StudentVerification getVerification(int verificationId, int adminId) {
         requireAdmin(adminId);
         return findVerification(verificationId);
-    }
-
-    public List<StudentVerification> listVerifications() {
-        return verificationRepository.findAll();
     }
 
     public List<StudentVerification> listVerifications(int adminId) {

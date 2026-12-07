@@ -20,9 +20,9 @@ public class QuestController {
     private final QuestService questService;
 
     public record QuestRequest(int categoryId, String title, String description,
-                               String size, int reward, String location, LocalDateTime deadline) { }
+                               int reward, String location, LocalDateTime deadline) { }
     public record EditQuestRequest(int categoryId, String title, String description,
-                                   String size, int reward, String location, LocalDateTime deadline,
+                                   int reward, String location, LocalDateTime deadline,
                                    List<String> imageUrls) { }
 
     @GetMapping
@@ -46,14 +46,14 @@ public class QuestController {
     @ResponseStatus(HttpStatus.CREATED)
     public QuestResponse post(@RequestBody QuestRequest request, HttpSession session) {
         return QuestResponse.from(questService.postQuest(requireLogin(session), request.categoryId(),
-                request.title(), request.description(), request.size(), request.reward(), request.location(),
+                request.title(), request.description(), request.reward(), request.location(),
                 request.deadline(), List.of()));
     }
 
     @PutMapping("/{questId}")
     public QuestResponse edit(@PathVariable int questId, @RequestBody EditQuestRequest request, HttpSession session) {
         return QuestResponse.from(questService.editQuest(questId, requireLogin(session), request.categoryId(),
-                request.title(), request.description(), request.size(), request.reward(), request.location(),
+                request.title(), request.description(), request.reward(), request.location(),
                 request.deadline(), request.imageUrls()));
     }
 

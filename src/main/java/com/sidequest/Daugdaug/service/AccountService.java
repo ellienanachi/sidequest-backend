@@ -31,7 +31,6 @@ public class AccountService {
     private final StudentVerificationRepository studentVerificationRepository;
     private final PasswordEncoder passwordEncoder;
 
-    //CRUD Functions
     public Users getUserById(int id) {
         return usersRepository.findById(id)
                 .orElseThrow(() -> new NotFoundException("User not found"));
@@ -68,7 +67,6 @@ public class AccountService {
         usersRepository.delete(users);
     }
 
-    //Non-Crud Functions
     @Transactional
     public Users register(String email, String password, String fullName, String idPhotoUrl) {
         if (email == null || !email.trim().toLowerCase().endsWith("@cit.edu")) {

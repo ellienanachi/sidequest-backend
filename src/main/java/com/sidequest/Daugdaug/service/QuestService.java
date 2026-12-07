@@ -30,7 +30,6 @@ public class QuestService {
     private final CategoryRepository categoryRepository;
     private final QuestPhotosRepository photosRepository;
 
-    //CRUD Operations
     public Quest getQuest(int questId) {
         return findQuest(questId);
     }
@@ -54,25 +53,21 @@ public class QuestService {
         return questRepository.findByTitleContainingIgnoreCase(title.trim());
     }
 
-    //Non-Crud Operations
     @Transactional
-    public Quest createQuest(int posterId, int categoryId, String title, String description, String size,
+    public Quest createQuest(int posterId, int categoryId, String title, String description,
                                 int reward, String location, LocalDateTime deadline, List<String> imageUrls) {
-        return postQuest(posterId, categoryId, title, description, size, reward, location, deadline, imageUrls);
+        return postQuest(posterId, categoryId, title, description, reward, location, deadline, imageUrls);
     }
 
     @Transactional
-    public Quest postQuest(int posterId, int categoryId, String title, String description, String size,
+    public Quest postQuest(int posterId, int categoryId, String title, String description,
                            int reward, String location, LocalDateTime deadline, List<String> imageUrls) {
         validate(title, deadline);
         Users poster = requireUser(posterId);
         if (poster.getStatus() != Status.ACTIVE) {
             throw new BadRequestException("Only active users can post quests");
         }
-        QuestSize questSize = parseSize(size);
-        if (!isRewardInRange(questSize, reward)) {
-            throw new BadRequestException("Reward is outside the allowed range for " + questSize);
-        }
+        QuestSize questSize = sizeForReward(reward);
         int energyCost = energyCost(questSize);
         if (poster.getEnergy() < energyCost) {
             throw new BadRequestException("Not enough energy to post this quest");
@@ -117,15 +112,12 @@ public class QuestService {
 
     @Transactional
     public Quest editQuest(int questId, int requesterId, int categoryId, String title, String description,
-                           String size, int reward, String location, LocalDateTime deadline,
+                           int reward, String location, LocalDateTime deadline,
                            List<String> imageUrls) {
         Quest quest = findQuest(questId);
         requireEditableByPoster(quest, requesterId);
         validate(title, deadline);
-        QuestSize questSize = parseSize(size);
-        if (!isRewardInRange(questSize, reward)) {
-            throw new BadRequestException("Reward is outside the allowed range for " + questSize);
-        }
+        QuestSize questSize = sizeForReward(reward);
         quest.setCategory(requireCategory(categoryId));
         quest.setTitle(title.trim());
         quest.setDescription(description);
@@ -193,13 +185,11 @@ public class QuestService {
         questRepository.saveAll(overdue);
     }
 
-    public boolean isRewardInRange(QuestSize size, int reward) {
-        if (size == null) return false;
-        return switch (size) {
-            case SMALL -> reward >= 50 && reward <= 100;
-            case MEDIUM -> reward >= 101 && reward <= 350;
-            case LARGE -> reward >= 351;
-        };
+    public QuestSize sizeForReward(int reward) {
+        if (reward < 20) throw new BadRequestException("Reward must be at least P20");
+        if (reward <= 100) return QuestSize.SMALL;
+        if (reward <= 350) return QuestSize.MEDIUM;
+        return QuestSize.LARGE;
     }
 
     private void requireEditableByPoster(Quest quest, int requesterId) {
@@ -208,15 +198,6 @@ public class QuestService {
         }
         if (quest.getStatus() != QuestStatus.PENDING && quest.getStatus() != QuestStatus.OPEN) {
             throw new BadRequestException("Only pending or open quests can be edited or cancelled");
-        }
-    }
-
-    private QuestSize parseSize(String size) {
-        if (size == null || size.isBlank()) throw new BadRequestException("Quest size is required");
-        try {
-            return QuestSize.valueOf(size.trim().toUpperCase());
-        } catch (IllegalArgumentException exception) {
-            throw new BadRequestException("Quest size must be SMALL, MEDIUM, or LARGE");
         }
     }
 
