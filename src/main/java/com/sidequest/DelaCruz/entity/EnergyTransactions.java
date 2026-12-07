@@ -24,7 +24,7 @@ public class EnergyTransactions {
 
     @NotNull 
     @Column (name="user_id", nullable = false)
-    private int user_id;
+    private int userId;
 
     @NotNull 
     @Column (name="change", nullable = false)
