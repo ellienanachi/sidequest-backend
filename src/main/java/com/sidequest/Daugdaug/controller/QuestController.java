@@ -62,6 +62,12 @@ public class QuestController {
         return QuestResponse.from(questService.cancelQuest(questId, requireLogin(session)));
     }
 
+    @DeleteMapping("/{questId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable int questId, HttpSession session) {
+        questService.deleteQuest(questId, requireLogin(session));
+    }
+
     @PostMapping("/{questId}/repost")
     @ResponseStatus(HttpStatus.CREATED)
     public QuestResponse repost(@PathVariable int questId, HttpSession session) {
