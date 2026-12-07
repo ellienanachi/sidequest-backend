@@ -1,5 +1,7 @@
 package com.sidequest.DelaCruz.entity;
 
+import java.time.Instant;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.*;
@@ -19,13 +21,13 @@ public class SavedQuests {
 
     @NotNull
     @Column (name="user_id", nullable = false)
-    private int user_id;
+    private int userId;
 
     @NotNull 
     @Column (name="quest_id", nullable=false)
-    private int quest_id;
+    private int questId;
 
     @CreationTimestamp 
     @Column (name="saved_at", nullable = false, updatable = false)
-    private String saved_at;
+    private Instant savedAt;
 }

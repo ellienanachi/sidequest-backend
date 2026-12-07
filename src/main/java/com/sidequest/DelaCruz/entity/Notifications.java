@@ -1,5 +1,7 @@
 package com.sidequest.DelaCruz.entity;
 
+import java.time.Instant;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.*;
@@ -19,11 +21,11 @@ public class Notifications {
 
     @NotNull 
     @Column  (name = "user_id", nullable = false)
-    private int user_id;
+    private int userId;
 
     @NotNull 
     @Column (name = "quest_id", nullable = false)
-    private int quest_id;
+    private int questId;
 
     @NotNull 
     @Column (name = "type", nullable = false)
@@ -35,9 +37,9 @@ public class Notifications {
 
     @NotNull
     @Column (name = "is_read", nullable = false)
-    private boolean is_read;
+    private boolean isRead;
 
     @CreationTimestamp 
     @Column (name = "created_at", nullable = false, updatable = false)
-    private String created_at;
+    private Instant createdAt;
 }

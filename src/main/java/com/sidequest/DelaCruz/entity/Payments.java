@@ -1,5 +1,7 @@
 package com.sidequest.DelaCruz.entity;
 
+import java.time.Instant;
+
 import org.hibernate.annotations.CreationTimestamp;
 
 import jakarta.persistence.*;
@@ -19,10 +21,10 @@ public class Payments {
 
     @NotNull 
     @Column (name="payer_id", nullable = false)
-    private int payer_id;
+    private int payerId;
 
     @Column (name = "acceptance_id")
-    private int acceptance_id;
+    private int acceptanceId;
 
     @NotNull 
     @Positive 
@@ -38,5 +40,5 @@ public class Payments {
 
     @CreationTimestamp 
     @Column (name = "created_at", nullable = false, updatable = false)
-    private String created_at;
+    private Instant createdAt;
 }
