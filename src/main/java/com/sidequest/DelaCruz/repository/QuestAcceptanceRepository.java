@@ -14,4 +14,7 @@ public interface QuestAcceptanceRepository extends JpaRepository<QuestAcceptance
     List<QuestAcceptance> findByQuestId(Integer questId);
 
     boolean existsByQuestIdAndAdventurerId(Integer questId, Integer adventurerId);
+
+    // Used by ProfileService (Objective 1).
+    List<QuestAcceptance> findAllByAdventurerId(int adventurerId);
 }
