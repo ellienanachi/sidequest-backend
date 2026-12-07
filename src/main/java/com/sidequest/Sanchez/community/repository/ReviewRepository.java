@@ -12,19 +12,19 @@ public interface ReviewRepository extends JpaRepository<Review, Long> {
 	// Reviews someone RECEIVED, newest first.
 	// The ERD has no "reviewee" column: the person reviewed is the other side of the acceptance.
 	// So: the user was in the quest (the adventurer or the quest giver), and someone else wrote the review.
-	// "join fetch" loads the reviewer, acceptance and quest in the same query,
-	// so the service can read them without extra queries.
+	// Riley's QuestAcceptance stores the quest as a plain id, so the quest is joined by id.
+	// "join fetch" loads the reviewer and the acceptance in the same query.
 	@Query("""
 			select r from Review r
 			join fetch r.reviewer
 			join fetch r.acceptance a
-			join fetch a.quest q
+			join Quest q on q.id = a.questId
 			where r.reviewer.id <> :userId
-			  and (a.adventurer.id = :userId or q.poster.id = :userId)
+			  and (a.adventurerId = :userId or q.poster.id = :userId)
 			order by r.createdAt desc, r.id desc
 			""")
-	List<Review> findReceivedBy(@Param("userId") Long userId);
+	List<Review> findReceivedBy(@Param("userId") Integer userId);
 
 	// Spring writes this query from the method name: "does a review with this acceptance and reviewer exist?"
-	boolean existsByAcceptanceIdAndReviewerId(Long acceptanceId, Long reviewerId);
+	boolean existsByAcceptanceIdAndReviewerId(Integer acceptanceId, Integer reviewerId);
 }

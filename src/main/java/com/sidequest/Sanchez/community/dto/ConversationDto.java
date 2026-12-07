@@ -1,27 +1,25 @@
 package com.sidequest.Sanchez.community.dto;
 
-import com.sidequest.Daugdaug.quest.entity.QuestStatus;
-import com.sidequest.DelaCruz.transaction.entity.AcceptanceStatus;
+import com.sidequest.Daugdaug.entity.QuestEnums.QuestStatus;
 
-import java.math.BigDecimal;
 import java.time.LocalDateTime;
 
 // One row in the Messages page's conversation list: one quest, the other person, the last message.
 // The quest's location, deadline and reward are included so the chat's quest strip needs no second call.
 public record ConversationDto(
-		Long questId,
+		Integer questId,
 		String questTitle,
 		String questLocation,
 		LocalDateTime questDeadline,
-		BigDecimal questReward,
+		int questReward,
 		QuestStatus questStatus,
-		Long acceptanceId,         // the acceptance this chat belongs to (for reviews, disputes, reports)
-		AcceptanceStatus acceptanceStatus,
-		boolean closed,            // true when the acceptance was cancelled or refunded: read-only
-		Long otherUserId,
+		Integer acceptanceId,      // the acceptance this chat belongs to (for reviews, disputes, reports)
+		String acceptanceStatus,   // Riley's status text: requested, accepted, in_progress, completed...
+		boolean closed,            // true when the acceptance was cancelled or rejected: read-only
+		Integer otherUserId,
 		String otherUserName,
 		String lastMessage,        // null when nobody has written yet
-		Long lastSenderId,
+		Integer lastSenderId,
 		LocalDateTime lastSentAt,
 		long unreadCount           // messages from the other person you haven't opened
 ) {

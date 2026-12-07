@@ -1,9 +1,9 @@
 package com.sidequest.Sanchez.admin.service;
 
-import com.sidequest.Daugdaug.account.entity.Role;
-import com.sidequest.Daugdaug.account.entity.User;
-import com.sidequest.Daugdaug.account.entity.UserStatus;
-import com.sidequest.Daugdaug.account.repository.UserRepository;
+import com.sidequest.Daugdaug.entity.UserEnums.Role;
+import com.sidequest.Daugdaug.entity.UserEnums.Status;
+import com.sidequest.Daugdaug.entity.Users;
+import com.sidequest.Daugdaug.repository.UsersRepository;
 import com.sidequest.Sanchez.admin.dto.ModeratedUserDto;
 import com.sidequest.common.web.BadRequestException;
 import com.sidequest.common.web.ConflictException;
@@ -29,11 +29,11 @@ public class UserModerationService {
 
 	public enum Action { SUSPEND, BAN, REINSTATE }
 
-	private final UserRepository userRepository;
+	private final UsersRepository userRepository;
 
 	// The admin's Users page, A to Z. ?status=SUSPENDED shows only suspended accounts.
 	@Transactional(readOnly = true)
-	public List<ModeratedUserDto> getUsers(UserStatus status) {
+	public List<ModeratedUserDto> getUsers(Status status) {
 		return userRepository.findAll(Sort.by("fullName")).stream()
 				.filter(user -> status == null || user.getStatus() == status)
 				.map(ModeratedUserDto::from)
@@ -41,23 +41,23 @@ public class UserModerationService {
 	}
 
 	@Transactional
-	public ModeratedUserDto suspend(Long userId, Long adminId, String reason) {
+	public ModeratedUserDto suspend(Integer userId, Integer adminId, String reason) {
 		return apply(Action.SUSPEND, userId, adminId, reason.trim());
 	}
 
 	@Transactional
-	public ModeratedUserDto ban(Long userId, Long adminId, String reason) {
+	public ModeratedUserDto ban(Integer userId, Integer adminId, String reason) {
 		return apply(Action.BAN, userId, adminId, reason.trim());
 	}
 
 	@Transactional
-	public ModeratedUserDto reinstate(Long userId, Long adminId) {
+	public ModeratedUserDto reinstate(Integer userId, Integer adminId) {
 		return apply(Action.REINSTATE, userId, adminId, null);
 	}
 
-	private ModeratedUserDto apply(Action action, Long userId, Long adminId, String reason) {
-		User admin = findAdmin(adminId);
-		User user = userRepository.findById(userId)
+	private ModeratedUserDto apply(Action action, Integer userId, Integer adminId, String reason) {
+		Users admin = findAdmin(adminId);
+		Users user = userRepository.findById(userId)
 				.orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 
 		// Rule 2: admins can't be suspended or banned (this also stops an admin locking themselves out).
@@ -65,7 +65,7 @@ public class UserModerationService {
 			throw new BadRequestException("Admins can't be suspended, banned or reinstated");
 		}
 
-		UserStatus before = user.getStatus();
+		Status before = user.getStatus();
 		user.setStatus(statusAfter(action, before)); // saved automatically when the transaction ends
 
 		// No ERD column for the reason yet, so the log is the record of who did what and why.
@@ -79,35 +79,35 @@ public class UserModerationService {
 	//   ban:       ACTIVE or SUSPENDED -> BANNED
 	//   reinstate: SUSPENDED or BANNED -> ACTIVE
 	// A PENDING account was never verified, so the admin rejects its student ID instead.
-	static UserStatus statusAfter(Action action, UserStatus current) {
-		if (current == UserStatus.PENDING) {
+	static Status statusAfter(Action action, Status current) {
+		if (current == Status.PENDING) {
 			throw new ConflictException("This account isn't verified yet. Check its student ID instead");
 		}
 		return switch (action) {
 			case SUSPEND -> {
-				if (current != UserStatus.ACTIVE) {
+				if (current != Status.ACTIVE) {
 					throw new ConflictException("This account is already " + label(current));
 				}
-				yield UserStatus.SUSPENDED;
+				yield Status.SUSPENDED;
 			}
 			case BAN -> {
-				if (current == UserStatus.BANNED) {
+				if (current == Status.BANNED) {
 					throw new ConflictException("This account is already banned");
 				}
-				yield UserStatus.BANNED;
+				yield Status.BANNED;
 			}
 			case REINSTATE -> {
-				if (current == UserStatus.ACTIVE) {
+				if (current == Status.ACTIVE) {
 					throw new ConflictException("This account is already active");
 				}
-				yield UserStatus.ACTIVE;
+				yield Status.ACTIVE;
 			}
 		};
 	}
 
 	// Rule 1: only admins. Spring Security will enforce this later.
-	private User findAdmin(Long adminId) {
-		User admin = userRepository.findById(adminId)
+	private Users findAdmin(Integer adminId) {
+		Users admin = userRepository.findById(adminId)
 				.orElseThrow(() -> new NotFoundException("User " + adminId + " not found"));
 		if (admin.getRole() != Role.ADMIN) {
 			throw new BadRequestException("Only an admin can suspend, ban or reinstate a user");
@@ -115,7 +115,7 @@ public class UserModerationService {
 		return admin;
 	}
 
-	private static String label(UserStatus status) {
+	private static String label(Status status) {
 		return status.name().toLowerCase();
 	}
 }

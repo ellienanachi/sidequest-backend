@@ -7,8 +7,8 @@ import java.time.LocalDateTime;
 // One chat bubble. The page compares senderId with the logged-in user to put it left or right.
 public record MessageDto(
 		Long id,
-		Long questId,
-		Long senderId,
+		Integer questId,
+		Integer senderId,
 		String senderName,
 		String body,
 		LocalDateTime sentAt,

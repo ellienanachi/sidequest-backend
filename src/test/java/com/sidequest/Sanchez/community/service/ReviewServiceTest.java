@@ -1,8 +1,8 @@
 package com.sidequest.Sanchez.community.service;
 
-import com.sidequest.Daugdaug.account.entity.User;
-import com.sidequest.Daugdaug.quest.entity.Quest;
-import com.sidequest.DelaCruz.transaction.entity.QuestAcceptance;
+import com.sidequest.Daugdaug.entity.Quest;
+import com.sidequest.Daugdaug.entity.Users;
+import com.sidequest.DelaCruz.entity.QuestAcceptance;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -10,37 +10,36 @@ import static org.junit.jupiter.api.Assertions.*;
 // Checks who gets reviewed: always the other side of the quest.
 class ReviewServiceTest {
 
-	private final User giver = user(1L);
-	private final User adventurer = user(2L);
-	private final QuestAcceptance acceptance = acceptance(giver, adventurer);
+	// User 1 posted the quest, user 2 is the adventurer.
+	private final Quest quest = questPostedBy(1);
+	private final QuestAcceptance acceptance = acceptanceBy(2);
 
 	@Test
 	void questGiverReviewsTheAdventurer() {
-		assertSame(adventurer, ReviewService.otherSide(acceptance, 1L));
+		assertEquals(2, ReviewService.otherSide(acceptance, quest, 1));
 	}
 
 	@Test
 	void adventurerReviewsTheQuestGiver() {
-		assertSame(giver, ReviewService.otherSide(acceptance, 2L));
+		assertEquals(1, ReviewService.otherSide(acceptance, quest, 2));
 	}
 
 	@Test
 	void someoneOutsideTheQuestCannotReview() {
-		assertNull(ReviewService.otherSide(acceptance, 3L));
+		assertNull(ReviewService.otherSide(acceptance, quest, 3));
 	}
 
-	private static User user(Long id) {
-		User user = new User();
-		user.setId(id);
-		return user;
-	}
-
-	private static QuestAcceptance acceptance(User giver, User adventurer) {
+	private static Quest questPostedBy(int giverId) {
+		Users giver = new Users();
+		giver.setId(giverId);
 		Quest quest = new Quest();
 		quest.setPoster(giver);
+		return quest;
+	}
+
+	private static QuestAcceptance acceptanceBy(int adventurerId) {
 		QuestAcceptance acceptance = new QuestAcceptance();
-		acceptance.setQuest(quest);
-		acceptance.setAdventurer(adventurer);
+		acceptance.setAdventurerId(adventurerId);
 		return acceptance;
 	}
 }

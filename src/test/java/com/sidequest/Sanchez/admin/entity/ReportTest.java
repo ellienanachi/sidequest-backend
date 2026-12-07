@@ -1,6 +1,6 @@
 package com.sidequest.Sanchez.admin.entity;
 
-import com.sidequest.Daugdaug.account.entity.User;
+import com.sidequest.Daugdaug.entity.Users;
 import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -8,7 +8,7 @@ import static org.junit.jupiter.api.Assertions.*;
 // How a report moves through the admin's queue: OPEN -> UNDER_REVIEW -> RESOLVED or DISMISSED.
 class ReportTest {
 
-	private final User admin = new User();
+	private final Users admin = new Users();
 
 	@Test
 	void newReportStartsOpen() {

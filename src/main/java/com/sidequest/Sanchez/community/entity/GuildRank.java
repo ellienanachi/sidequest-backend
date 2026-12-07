@@ -1,6 +1,6 @@
 package com.sidequest.Sanchez.community.entity;
 
-import com.sidequest.Daugdaug.account.entity.User;
+import com.sidequest.Daugdaug.entity.Users;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -21,7 +21,7 @@ public class GuildRank {
 
 	@OneToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "user_id", nullable = false, unique = true)
-	private User user;
+	private Users user;
 
 	@Column(name = "rank_points", nullable = false)
 	private Integer rankPoints = 0;

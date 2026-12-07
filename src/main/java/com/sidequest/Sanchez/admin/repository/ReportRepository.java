@@ -18,5 +18,5 @@ public interface ReportRepository extends JpaRepository<Report, Long> {
 
 	// Does this person already have a report on this target that isn't closed yet?
 	boolean existsByReporterIdAndTargetTypeAndTargetIdAndStatusIn(
-			Long reporterId, ReportTargetType targetType, Long targetId, Collection<ReportStatus> statuses);
+			Integer reporterId, ReportTargetType targetType, Integer targetId, Collection<ReportStatus> statuses);
 }

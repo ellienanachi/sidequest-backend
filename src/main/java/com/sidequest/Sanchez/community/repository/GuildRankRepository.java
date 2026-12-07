@@ -7,5 +7,5 @@ import java.util.Optional;
 
 public interface GuildRankRepository extends JpaRepository<GuildRank, Long> {
 
-	Optional<GuildRank> findByUserId(Long userId);
+	Optional<GuildRank> findByUserId(Integer userId);
 }

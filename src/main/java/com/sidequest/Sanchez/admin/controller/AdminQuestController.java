@@ -4,7 +4,7 @@ import com.sidequest.Sanchez.admin.dto.ApproveQuestRequest;
 import com.sidequest.Sanchez.admin.dto.PendingQuestDto;
 import com.sidequest.Sanchez.admin.dto.RejectQuestRequest;
 import com.sidequest.Sanchez.admin.service.QuestModerationService;
-import com.sidequest.Daugdaug.quest.entity.QuestStatus;
+import com.sidequest.Daugdaug.entity.QuestEnums.QuestStatus;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -35,13 +35,13 @@ public class AdminQuestController {
 
 	// POST /api/admin/quests/{id}/approve -> OPEN, and the quest giver gets a notification.
 	@PostMapping("/{id}/approve")
-	public PendingQuestDto approve(@PathVariable Long id, @Valid @RequestBody ApproveQuestRequest request) {
+	public PendingQuestDto approve(@PathVariable Integer id, @Valid @RequestBody ApproveQuestRequest request) {
 		return moderationService.approve(id, request.adminId());
 	}
 
 	// POST /api/admin/quests/{id}/reject -> REJECTED, energy refunded, and the reason is sent to the quest giver.
 	@PostMapping("/{id}/reject")
-	public PendingQuestDto reject(@PathVariable Long id, @Valid @RequestBody RejectQuestRequest request) {
+	public PendingQuestDto reject(@PathVariable Integer id, @Valid @RequestBody RejectQuestRequest request) {
 		return moderationService.reject(id, request.adminId(), request.reason());
 	}
 }

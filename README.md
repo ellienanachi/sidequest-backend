@@ -86,6 +86,8 @@ Needs JDK 25. No other installs: the Maven wrapper downloads everything.
 
 The API is at `http://localhost:8080/api/...`. Check it with `http://localhost:8080/api/health`.
 
+**Sample accounts:** the dev seeder (`common/config/DevDataSeeder`) creates students and an admin, all with the password `sidequest123`, e.g. `juan.delacruz@cit.edu` (student) and `admin@cit.edu` (admin). Log in with `POST /api/accounts/login`.
+
 The tables go in a schema called `sidequest`, not `public`. Supabase puts tables in `public` on a public web API (the Data API), and we don't use that API: only this app talks to the database. In the Supabase Table Editor, switch the schema to `sidequest` to see them.
 
 **Tests:**

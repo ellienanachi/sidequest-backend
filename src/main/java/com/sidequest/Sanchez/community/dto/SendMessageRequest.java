@@ -6,8 +6,8 @@ import jakarta.validation.constraints.Size;
 
 // senderId is a stand-in until login (Spring Security) exists; then it comes from the session.
 public record SendMessageRequest(
-		@NotNull Long questId,
-		@NotNull Long senderId,
+		@NotNull Integer questId,
+		@NotNull Integer senderId,
 		@NotBlank @Size(max = 2000) String body
 ) {
 }

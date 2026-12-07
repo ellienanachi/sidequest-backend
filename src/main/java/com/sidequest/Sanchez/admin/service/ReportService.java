@@ -1,9 +1,13 @@
 package com.sidequest.Sanchez.admin.service;
 
-import com.sidequest.Daugdaug.account.entity.Role;
-import com.sidequest.Daugdaug.account.entity.User;
-import com.sidequest.Daugdaug.account.entity.UserStatus;
-import com.sidequest.Daugdaug.account.repository.UserRepository;
+import com.sidequest.Daugdaug.entity.Quest;
+import com.sidequest.Daugdaug.entity.UserEnums.Role;
+import com.sidequest.Daugdaug.entity.UserEnums.Status;
+import com.sidequest.Daugdaug.entity.Users;
+import com.sidequest.Daugdaug.repository.QuestRepository;
+import com.sidequest.Daugdaug.repository.UsersRepository;
+import com.sidequest.DelaCruz.entity.QuestAcceptance;
+import com.sidequest.DelaCruz.repository.QuestAcceptanceRepository;
 import com.sidequest.Sanchez.admin.dto.CreateReportRequest;
 import com.sidequest.Sanchez.admin.dto.ReportDto;
 import com.sidequest.Sanchez.admin.entity.Report;
@@ -13,10 +17,6 @@ import com.sidequest.Sanchez.admin.repository.ReportRepository;
 import com.sidequest.common.web.BadRequestException;
 import com.sidequest.common.web.ConflictException;
 import com.sidequest.common.web.NotFoundException;
-import com.sidequest.Daugdaug.quest.entity.Quest;
-import com.sidequest.Daugdaug.quest.repository.QuestRepository;
-import com.sidequest.DelaCruz.transaction.entity.QuestAcceptance;
-import com.sidequest.DelaCruz.transaction.repository.QuestAcceptanceRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,16 +34,16 @@ public class ReportService {
 	private static final List<ReportStatus> NOT_CLOSED = List.of(ReportStatus.OPEN, ReportStatus.UNDER_REVIEW);
 
 	private final ReportRepository reportRepository;
-	private final UserRepository userRepository;
+	private final UsersRepository userRepository;
 	private final QuestRepository questRepository;
 	private final QuestAcceptanceRepository acceptanceRepository;
 
 	@Transactional
 	public ReportDto create(CreateReportRequest request) {
-		User reporter = findUser(request.reporterId());
+		Users reporter = findUser(request.reporterId());
 
 		// Rule 1: only verified, active accounts can report (not PENDING, SUSPENDED or BANNED).
-		if (reporter.getStatus() != UserStatus.ACTIVE) {
+		if (reporter.getStatus() != Status.ACTIVE) {
 			throw new BadRequestException("Only active accounts can send a report");
 		}
 
@@ -75,7 +75,7 @@ public class ReportService {
 
 	// OPEN -> UNDER_REVIEW
 	@Transactional
-	public ReportDto startReview(Long reportId, Long adminId) {
+	public ReportDto startReview(Long reportId, Integer adminId) {
 		Report report = findReport(reportId);
 		findAdmin(adminId);
 		if (report.getStatus() != ReportStatus.OPEN) {
@@ -88,7 +88,7 @@ public class ReportService {
 	// OPEN or UNDER_REVIEW -> RESOLVED
 	// Suspending a user or refunding a dispute are separate admin actions (next steps).
 	@Transactional
-	public ReportDto resolve(Long reportId, Long adminId) {
+	public ReportDto resolve(Long reportId, Integer adminId) {
 		Report report = findNotClosed(reportId);
 		report.resolve(findAdmin(adminId));
 		return ReportDto.from(report);
@@ -96,31 +96,31 @@ public class ReportService {
 
 	// OPEN or UNDER_REVIEW -> DISMISSED
 	@Transactional
-	public ReportDto dismiss(Long reportId, Long adminId) {
+	public ReportDto dismiss(Long reportId, Integer adminId) {
 		Report report = findNotClosed(reportId);
 		report.dismiss(findAdmin(adminId));
 		return ReportDto.from(report);
 	}
 
-	private void checkTarget(User reporter, ReportTargetType targetType, Long targetId) {
+	private void checkTarget(Users reporter, ReportTargetType targetType, Integer targetId) {
 		switch (targetType) {
 			case USER -> {
 				findUser(targetId);
-				if (targetId.equals(reporter.getId())) {
+				if (targetId == reporter.getId()) {
 					throw new BadRequestException("You can't report yourself");
 				}
 			}
 			case QUEST -> {
-				Quest quest = questRepository.findById(targetId)
-						.orElseThrow(() -> new NotFoundException("Quest " + targetId + " not found"));
-				if (quest.getPoster().getId().equals(reporter.getId())) {
+				Quest quest = findQuest(targetId);
+				if (quest.getPoster().getId() == reporter.getId()) {
 					throw new BadRequestException("You can't report your own quest");
 				}
 			}
 			case ACCEPTANCE -> {
 				QuestAcceptance acceptance = acceptanceRepository.findById(targetId)
 						.orElseThrow(() -> new NotFoundException("Acceptance " + targetId + " not found"));
-				if (!isPartOf(acceptance, reporter.getId())) {
+				Quest quest = findQuest(acceptance.getQuestId());
+				if (!isPartOf(acceptance, quest, reporter.getId())) {
 					throw new BadRequestException("Only the quest giver and the adventurer can open a dispute");
 				}
 			}
@@ -128,9 +128,10 @@ public class ReportService {
 	}
 
 	// A dispute is between the two people in the quest: the quest giver and the adventurer.
-	static boolean isPartOf(QuestAcceptance acceptance, Long userId) {
-		return acceptance.getAdventurer().getId().equals(userId)
-				|| acceptance.getQuest().getPoster().getId().equals(userId);
+	// Riley's QuestAcceptance stores plain ids, so the quest (for its poster) is passed in.
+	static boolean isPartOf(QuestAcceptance acceptance, Quest quest, int userId) {
+		return acceptance.getAdventurerId() == userId
+				|| quest.getPoster().getId() == userId;
 	}
 
 	// Rule 4: a report is decided once. Resolving or dismissing it again is a conflict.
@@ -143,8 +144,8 @@ public class ReportService {
 	}
 
 	// Rule 5: only admins handle reports. Spring Security will enforce this later; for now the service checks it.
-	private User findAdmin(Long adminId) {
-		User admin = findUser(adminId);
+	private Users findAdmin(Integer adminId) {
+		Users admin = findUser(adminId);
 		if (admin.getRole() != Role.ADMIN) {
 			throw new BadRequestException("Only an admin can handle a report");
 		}
@@ -156,7 +157,12 @@ public class ReportService {
 				.orElseThrow(() -> new NotFoundException("Report " + reportId + " not found"));
 	}
 
-	private User findUser(Long userId) {
+	private Quest findQuest(Integer questId) {
+		return questRepository.findById(questId)
+				.orElseThrow(() -> new NotFoundException("Quest " + questId + " not found"));
+	}
+
+	private Users findUser(Integer userId) {
 		return userRepository.findById(userId)
 				.orElseThrow(() -> new NotFoundException("User " + userId + " not found"));
 	}

@@ -1,7 +1,7 @@
 package com.sidequest.Sanchez.community.entity;
 
-import com.sidequest.Daugdaug.account.entity.User;
-import com.sidequest.Daugdaug.quest.entity.Quest;
+import com.sidequest.Daugdaug.entity.Users;
+import com.sidequest.Daugdaug.entity.Quest;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,7 +30,7 @@ public class Message {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "sender_id", nullable = false)
-	private User sender;
+	private Users sender;
 
 	@Column(nullable = false, length = 2000)
 	private String body;

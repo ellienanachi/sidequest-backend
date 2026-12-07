@@ -1,7 +1,7 @@
 package com.sidequest.Sanchez.community.entity;
 
-import com.sidequest.Daugdaug.account.entity.User;
-import com.sidequest.DelaCruz.transaction.entity.QuestAcceptance;
+import com.sidequest.Daugdaug.entity.Users;
+import com.sidequest.DelaCruz.entity.QuestAcceptance;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -30,7 +30,7 @@ public class Review {
 
 	@ManyToOne(fetch = FetchType.LAZY, optional = false)
 	@JoinColumn(name = "reviewer_id", nullable = false)
-	private User reviewer;
+	private Users reviewer;
 
 	// 1 to 5
 	@Column(nullable = false)

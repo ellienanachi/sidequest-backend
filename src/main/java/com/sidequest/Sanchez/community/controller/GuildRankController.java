@@ -20,7 +20,7 @@ public class GuildRankController {
 
 	// GET /api/guild-ranks/1 -> Juan: Squire, 95 points, 65 to Knight. Unknown id -> 404.
 	@GetMapping("/{userId}")
-	public RankProgressDto getRank(@PathVariable Long userId) {
+	public RankProgressDto getRank(@PathVariable Integer userId) {
 		return guildRankService.getProgress(userId);
 	}
 }

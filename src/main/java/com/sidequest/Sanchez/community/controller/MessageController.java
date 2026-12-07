@@ -29,13 +29,13 @@ public class MessageController {
 
 	// GET /api/messages/conversations?userId=1 -> Juan's chats, newest first, with unread counts.
 	@GetMapping("/conversations")
-	public List<ConversationDto> getConversations(@RequestParam Long userId) {
+	public List<ConversationDto> getConversations(@RequestParam Integer userId) {
 		return messageService.getConversations(userId);
 	}
 
 	// GET /api/messages?questId=9&userId=1 -> the chat about quest 9, oldest first.
 	@GetMapping
-	public List<MessageDto> getThread(@RequestParam Long questId, @RequestParam Long userId) {
+	public List<MessageDto> getThread(@RequestParam Integer questId, @RequestParam Integer userId) {
 		return messageService.getThread(questId, userId);
 	}
 

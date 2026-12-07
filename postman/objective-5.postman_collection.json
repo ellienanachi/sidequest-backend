@@ -106,13 +106,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/profiles/{{juanId}}",
+              "raw": "{{baseUrl}}/profiles/{{juanId}}/public",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "profiles",
-                "{{juanId}}"
+                "{{juanId}}",
+                "public"
               ]
             }
           }
@@ -136,13 +137,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/profiles/{{nicoId}}",
+              "raw": "{{baseUrl}}/profiles/{{nicoId}}/public",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "profiles",
-                "{{nicoId}}"
+                "{{nicoId}}",
+                "public"
               ]
             }
           }
@@ -165,13 +167,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/profiles/{{missingId}}",
+              "raw": "{{baseUrl}}/profiles/{{missingId}}/public",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "profiles",
-                "{{missingId}}"
+                "{{missingId}}",
+                "public"
               ]
             }
           }
@@ -258,7 +261,7 @@
                   "pm.test(\"Each row has the acceptance and quest strip details\", () => list.forEach(c => pm.expect(c).to.include.keys(\"acceptanceId\", \"questLocation\", \"questDeadline\", \"questReward\")));",
                   "const open = list[0];",
                   "const closed = list.find(c => c.closed);",
-                  "pm.test(\"One chat is closed because its quest was cancelled\", () => { pm.expect(closed).to.exist; pm.expect(closed.acceptanceStatus).to.eql(\"CANCELLED\"); });",
+                  "pm.test(\"One chat is closed because its quest was cancelled\", () => { pm.expect(closed).to.exist; pm.expect(closed.acceptanceStatus).to.eql(\"cancelled\"); });",
                   "pm.test(\"Carlo's last message is unread\", () => pm.expect(open.unreadCount).to.eql(1));",
                   "pm.collectionVariables.set(\"tutorQuestId\", open.questId);",
                   "pm.collectionVariables.set(\"tutorAcceptanceId\", open.acceptanceId);",
@@ -1732,13 +1735,14 @@
             "method": "GET",
             "header": [],
             "url": {
-              "raw": "{{baseUrl}}/profiles/{{jamieId}}",
+              "raw": "{{baseUrl}}/profiles/{{jamieId}}/public",
               "host": [
                 "{{baseUrl}}"
               ],
               "path": [
                 "profiles",
-                "{{jamieId}}"
+                "{{jamieId}}",
+                "public"
               ]
             }
           }

@@ -10,9 +10,9 @@ import jakarta.validation.constraints.Size;
 // targetType: QUEST (a post), USER (a person) or ACCEPTANCE (a dispute about a quest in progress).
 public record CreateReportRequest(
 		// Stand-in until login exists: then it comes from the logged-in user instead of the body.
-		@NotNull Long reporterId,
+		@NotNull Integer reporterId,
 		@NotNull ReportTargetType targetType,
-		@NotNull Long targetId,
+		@NotNull Integer targetId,
 		@NotBlank @Size(max = 1000) String reason
 ) {
 }

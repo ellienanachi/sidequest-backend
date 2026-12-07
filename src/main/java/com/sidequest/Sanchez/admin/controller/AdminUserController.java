@@ -1,6 +1,6 @@
 package com.sidequest.Sanchez.admin.controller;
 
-import com.sidequest.Daugdaug.account.entity.UserStatus;
+import com.sidequest.Daugdaug.entity.UserEnums.Status;
 import com.sidequest.Sanchez.admin.dto.ModerateUserRequest;
 import com.sidequest.Sanchez.admin.dto.ModeratedUserDto;
 import com.sidequest.Sanchez.admin.dto.ReinstateUserRequest;
@@ -28,25 +28,25 @@ public class AdminUserController {
 
 	// GET /api/admin/users (everyone, A to Z), or ?status=SUSPENDED / BANNED to see who to reinstate.
 	@GetMapping
-	public List<ModeratedUserDto> getUsers(@RequestParam(required = false) UserStatus status) {
+	public List<ModeratedUserDto> getUsers(@RequestParam(required = false) Status status) {
 		return moderationService.getUsers(status);
 	}
 
 	// POST /api/admin/users/{id}/suspend -> SUSPENDED until an admin reinstates them.
 	@PostMapping("/{id}/suspend")
-	public ModeratedUserDto suspend(@PathVariable Long id, @Valid @RequestBody ModerateUserRequest request) {
+	public ModeratedUserDto suspend(@PathVariable Integer id, @Valid @RequestBody ModerateUserRequest request) {
 		return moderationService.suspend(id, request.adminId(), request.reason());
 	}
 
 	// POST /api/admin/users/{id}/ban -> BANNED.
 	@PostMapping("/{id}/ban")
-	public ModeratedUserDto ban(@PathVariable Long id, @Valid @RequestBody ModerateUserRequest request) {
+	public ModeratedUserDto ban(@PathVariable Integer id, @Valid @RequestBody ModerateUserRequest request) {
 		return moderationService.ban(id, request.adminId(), request.reason());
 	}
 
 	// POST /api/admin/users/{id}/reinstate -> ACTIVE again.
 	@PostMapping("/{id}/reinstate")
-	public ModeratedUserDto reinstate(@PathVariable Long id, @Valid @RequestBody ReinstateUserRequest request) {
+	public ModeratedUserDto reinstate(@PathVariable Integer id, @Valid @RequestBody ReinstateUserRequest request) {
 		return moderationService.reinstate(id, request.adminId());
 	}
 }

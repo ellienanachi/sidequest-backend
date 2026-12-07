@@ -10,13 +10,13 @@ import java.time.LocalDateTime;
 // read the queue; students only see aliases.
 public record ReportDto(
 		Long id,
-		Long reporterId,
+		Integer reporterId,
 		String reporterName,
 		ReportTargetType targetType,
-		Long targetId,
+		Integer targetId,
 		String reason,
 		ReportStatus status,
-		Long resolvedById, // null until RESOLVED or DISMISSED
+		Integer resolvedById, // null until RESOLVED or DISMISSED
 		LocalDateTime createdAt
 ) {
 	// Call inside a transaction: reporter and resolvedBy are lazy.
