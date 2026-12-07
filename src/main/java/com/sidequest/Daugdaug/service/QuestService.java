@@ -11,7 +11,9 @@ import com.sidequest.Daugdaug.repository.CategoryRepository;
 import com.sidequest.Daugdaug.repository.QuestPhotosRepository;
 import com.sidequest.Daugdaug.repository.QuestRepository;
 import com.sidequest.Daugdaug.repository.UsersRepository;
+import com.sidequest.DelaCruz.repository.QuestAcceptanceRepository;
 import com.sidequest.common.web.BadRequestException;
+import com.sidequest.common.web.ConflictException;
 import com.sidequest.common.web.NotFoundException;
 import lombok.AllArgsConstructor;
 import org.springframework.stereotype.Service;
@@ -29,6 +31,7 @@ public class QuestService {
     private final UsersRepository usersRepository;
     private final CategoryRepository categoryRepository;
     private final QuestPhotosRepository photosRepository;
+    private final QuestAcceptanceRepository acceptanceRepository;
 
     public Quest getQuest(int questId) {
         return findQuest(questId);
@@ -114,6 +117,11 @@ public class QuestService {
     public void deleteQuest(int questId, int requesterId) {
         Quest quest = findQuest(questId);
         requireEditableByPoster(quest, requesterId);
+        // Once someone has requested it, the quest has acceptances (and maybe a chat) pointing at it,
+        // so deleting it would break them. Cancel it instead.
+        if (!acceptanceRepository.findByQuestId(questId).isEmpty()) {
+            throw new ConflictException("Someone already requested this quest, so it can't be deleted. Cancel it instead");
+        }
         photosRepository.deleteAll(photosRepository.findByQuestId(questId));
         questRepository.delete(quest);
     }
