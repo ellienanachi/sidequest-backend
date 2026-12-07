@@ -84,7 +84,7 @@ public class QuestService {
         quest.setDescription(description);
         quest.setSize(questSize);
         quest.setReward(reward);
-        quest.setLocation(location);
+        quest.setLocation(normalizeLocation(location));
         quest.setStatus(QuestStatus.PENDING);
         quest.setDeadline(deadline);
         quest.setCreatedAt(LocalDateTime.now());
@@ -111,6 +111,14 @@ public class QuestService {
     }
 
     @Transactional
+    public void deleteQuest(int questId, int requesterId) {
+        Quest quest = findQuest(questId);
+        requireEditableByPoster(quest, requesterId);
+        photosRepository.deleteAll(photosRepository.findByQuestId(questId));
+        questRepository.delete(quest);
+    }
+
+    @Transactional
     public Quest editQuest(int questId, int requesterId, int categoryId, String title, String description,
                            int reward, String location, LocalDateTime deadline,
                            List<String> imageUrls) {
@@ -123,7 +131,7 @@ public class QuestService {
         quest.setDescription(description);
         quest.setSize(questSize);
         quest.setReward(reward);
-        quest.setLocation(location);
+        quest.setLocation(normalizeLocation(location));
         quest.setDeadline(deadline);
         Quest saved = questRepository.save(quest);
 
@@ -150,6 +158,14 @@ public class QuestService {
         if (original.getStatus() != QuestStatus.COMPLETED && original.getStatus() != QuestStatus.EXPIRED) {
             throw new BadRequestException("Only completed or expired quests can be reposted");
         }
+        Users poster = original.getPoster();
+        if (poster.getStatus() != Status.ACTIVE) {
+            throw new BadRequestException("Only active users can repost quests");
+        }
+        int repostEnergyCost = energyCost(original.getSize());
+        if (poster.getEnergy() < repostEnergyCost) {
+            throw new BadRequestException("Not enough energy to repost this quest");
+        }
 
         Quest repost = new Quest();
         repost.setPoster(original.getPoster());
@@ -163,6 +179,8 @@ public class QuestService {
         repost.setCreatedAt(LocalDateTime.now());
         repost.setStatus(QuestStatus.PENDING);
         repost.setRepostedFrom(original);
+        poster.setEnergy(poster.getEnergy() - repostEnergyCost);
+        usersRepository.save(poster);
         Quest saved = questRepository.save(repost);
 
         for (QuestPhotos originalPhoto : photosRepository.findByQuestId(original.getId())) {
@@ -186,7 +204,7 @@ public class QuestService {
     }
 
     public QuestSize sizeForReward(int reward) {
-        if (reward < 20) throw new BadRequestException("Reward must be at least P20");
+        if (reward < 30) throw new BadRequestException("Reward must be at least P30");
         if (reward <= 100) return QuestSize.SMALL;
         if (reward <= 350) return QuestSize.MEDIUM;
         return QuestSize.LARGE;
@@ -207,6 +225,10 @@ public class QuestService {
             case MEDIUM -> 2;
             case LARGE -> 3;
         };
+    }
+
+    private String normalizeLocation(String location) {
+        return location == null || location.isBlank() ? "Anywhere" : location.trim();
     }
 
     private void validate(String title, LocalDateTime deadline) {
