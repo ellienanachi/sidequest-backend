@@ -37,7 +37,7 @@ public class ProfileService {
         requireUser(userId);
         List<Quest> posted = questRepository.findByPosterId(userId);
         List<Integer> acceptedQuestIds = acceptanceRepository.findAllByAdventurerId(userId).stream()
-                .map(QuestAcceptance::getQuest_id)
+                .map(QuestAcceptance::getQuestId)
                 .distinct()
                 .toList();
         List<Quest> accepted = questRepository.findAllById(acceptedQuestIds);

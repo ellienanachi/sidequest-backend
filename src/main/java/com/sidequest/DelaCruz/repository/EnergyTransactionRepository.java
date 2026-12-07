@@ -11,7 +11,7 @@ public interface EnergyTransactionRepository extends JpaRepository<EnergyTransac
 
     List<EnergyTransactions> findByUserIdOrderByCreatedAtDesc(Integer userId);
 
-    @Query("select coalesce(sum(e.change), 0) from EnergyTransaction e where e.userId = :userId")
+    @Query("select coalesce(sum(e.change), 0) from EnergyTransactions e where e.userId = :userId")
 
     Integer sumChangeByUserId(@Param("userId") Integer userId);
 }
