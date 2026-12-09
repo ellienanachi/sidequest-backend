@@ -1,11 +1,11 @@
 package com.sidequest.Sanchez.admin.controller;
 
 import com.sidequest.Sanchez.admin.dto.CreateReportRequest;
-import com.sidequest.Sanchez.admin.dto.HandleReportRequest;
 import com.sidequest.Sanchez.admin.dto.ReportDto;
 import com.sidequest.Sanchez.admin.entity.ReportStatus;
 import com.sidequest.Sanchez.admin.entity.ReportTargetType;
 import com.sidequest.Sanchez.admin.service.ReportService;
+import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
@@ -26,6 +26,7 @@ import java.util.List;
 public class ReportController {
 
 	private final ReportService reportService;
+	private final AdminSession adminSession;
 
 	// POST /api/reports -> 201 and the new OPEN report. Used by the Report modal and the Dispute button.
 	@PostMapping
@@ -36,29 +37,31 @@ public class ReportController {
 
 	// GET /api/reports (the OPEN queue), ?status=UNDER_REVIEW / RESOLVED / DISMISSED,
 	// and optionally &targetType=ACCEPTANCE for the disputes page.
-	// TODO: admin-only once Spring Security is added.
+	// Admin-only, like review, resolve and dismiss below. Anyone logged out or not an admin is refused.
 	@GetMapping
 	public List<ReportDto> getQueue(
 			@RequestParam(defaultValue = "OPEN") ReportStatus status,
-			@RequestParam(required = false) ReportTargetType targetType) {
+			@RequestParam(required = false) ReportTargetType targetType,
+			HttpSession session) {
+		adminSession.requireAdmin(session);
 		return reportService.getQueue(status, targetType);
 	}
 
 	// POST /api/reports/{id}/review -> UNDER_REVIEW
 	@PostMapping("/{id}/review")
-	public ReportDto startReview(@PathVariable Long id, @Valid @RequestBody HandleReportRequest request) {
-		return reportService.startReview(id, request.adminId());
+	public ReportDto startReview(@PathVariable Long id, HttpSession session) {
+		return reportService.startReview(id, adminSession.requireAdmin(session));
 	}
 
 	// POST /api/reports/{id}/resolve -> RESOLVED (the report was valid and handled)
 	@PostMapping("/{id}/resolve")
-	public ReportDto resolve(@PathVariable Long id, @Valid @RequestBody HandleReportRequest request) {
-		return reportService.resolve(id, request.adminId());
+	public ReportDto resolve(@PathVariable Long id, HttpSession session) {
+		return reportService.resolve(id, adminSession.requireAdmin(session));
 	}
 
 	// POST /api/reports/{id}/dismiss -> DISMISSED (not a real problem)
 	@PostMapping("/{id}/dismiss")
-	public ReportDto dismiss(@PathVariable Long id, @Valid @RequestBody HandleReportRequest request) {
-		return reportService.dismiss(id, request.adminId());
+	public ReportDto dismiss(@PathVariable Long id, HttpSession session) {
+		return reportService.dismiss(id, adminSession.requireAdmin(session));
 	}
 }
