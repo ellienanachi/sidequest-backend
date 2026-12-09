@@ -9,6 +9,7 @@ import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
+import org.springframework.web.server.ResponseStatusException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 
 import java.util.Map;
@@ -64,6 +65,14 @@ public class GlobalExceptionHandler {
 	@ExceptionHandler(ConflictException.class)
 	public ResponseEntity<Map<String, String>> handleConflict(ConflictException ex) {
 		return error(HttpStatus.CONFLICT, ex.getMessage());
+	}
+
+	// Some services refuse with ResponseStatusException, e.g. 409 "Already requested this quest"
+	// or 403 "Only an admin can do this". Keep its status and reason instead of turning it into a 500.
+	@ExceptionHandler(ResponseStatusException.class)
+	public ResponseEntity<Map<String, String>> handleStatus(ResponseStatusException ex) {
+		String reason = ex.getReason() == null ? "Request refused" : ex.getReason();
+		return ResponseEntity.status(ex.getStatusCode()).body(Map.of("error", reason));
 	}
 
 	// Anything else: log the details, but don't send internals to the browser.
